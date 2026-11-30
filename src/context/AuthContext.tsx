@@ -9,6 +9,7 @@ interface SignUpInput {
   fullName: string;
   phone?: string;
   defaultShippingAddress?: string;
+  emailRedirectTo?: string;
 }
 
 interface SignUpResult {
@@ -125,6 +126,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fullName,
     phone = '',
     defaultShippingAddress = '',
+    emailRedirectTo,
   }: SignUpInput): Promise<SignUpResult> => {
     if (!isSupabaseConfigured) {
       throw new Error('Supabase is not configured. Add your Supabase URL and Anon Key in .env.local.');
@@ -137,7 +139,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         data: {
           full_name: fullName.trim(),
         },
-        emailRedirectTo: `${window.location.origin}/auth`,
+        emailRedirectTo:
+          emailRedirectTo || `${window.location.origin}/auth/callback`,
       },
     });
 

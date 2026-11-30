@@ -73,7 +73,7 @@ export const AccountPage: React.FC = () => {
   const handleDeleteCommission = async (id: string) => {
     if (!user) return;
     try {
-      await deleteDraftCommission(id, user.id);
+      await deleteDraftCommission(id);
       setCommissions((prev) => prev.filter((c) => c.id !== id));
       showToast('Draft commission deleted.');
     } catch (err) {

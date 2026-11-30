@@ -2,7 +2,6 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   ALLOWED_ARTWORK_MIME_TYPES,
   MAX_ARTWORK_FILE_BYTES,
-  calculateCustomApparelPrice,
   validateCustomApparelConfig,
 } from '../lib/customApparelPricing';
 import type {
@@ -62,11 +61,18 @@ export async function uploadCustomArtwork(
     throw new Error(`Artwork upload failed: ${uploadError.message}`);
   }
 
-  const { data } = supabase.storage.from(ARTWORK_BUCKET).getPublicUrl(storagePath);
+  const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+    .from(ARTWORK_BUCKET)
+    .createSignedUrl(storagePath, 60 * 60);
+
+  if (signedUrlError || !signedUrlData) {
+    await supabase.storage.from(ARTWORK_BUCKET).remove([storagePath]);
+    throw new Error(`Artwork preview could not be created: ${signedUrlError?.message || 'Unknown error'}`);
+  }
 
   return {
     storagePath,
-    publicUrl: data.publicUrl,
+    publicUrl: signedUrlData.signedUrl,
     fileName: file.name,
   };
 }
@@ -116,69 +122,29 @@ export async function saveCustomCommission(
 
   const { data: sessionData } = await supabase.auth.getSession();
   const accessToken = sessionData.session?.access_token;
-
-  if (accessToken) {
-    try {
-      const apiRes = await fetch('/api/custom-commissions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ ...nextConfig, status }),
-      });
-
-      const contentType = apiRes.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const json = await apiRes.json();
-        if (!apiRes.ok) {
-          throw new Error(json.error || 'Failed to save custom commission.');
-        }
-        return json.commission as CustomCommissionRecord;
-      }
-    } catch (err) {
-      if (err instanceof Error && err.message && !err.message.includes('Failed to fetch')) {
-        throw err;
-      }
-    }
+  if (!accessToken) {
+    throw new Error('Sign in again before saving your custom design.');
   }
 
-  const pricing = calculateCustomApparelPrice(nextConfig);
-  const payload = {
-    user_id: userId,
-    garment_type: nextConfig.garmentType,
-    garment_color: nextConfig.garmentColor,
-    placement: nextConfig.placement,
-    ink_finish: nextConfig.inkFinish,
-    size: nextConfig.size,
-    gender: nextConfig.gender,
-    custom_artwork_name: nextConfig.customArtworkName || '',
-    artwork_storage_path: nextConfig.artworkStoragePath || null,
-    artwork_public_url: nextConfig.artworkPublicUrl || null,
-    custom_dedication_text: nextConfig.customDedicationText.trim(),
-    atelier_notes: (nextConfig.atelierNotes || '').trim(),
-    quantity: pricing.quantity,
-    unit_price: pricing.unitPrice,
-    total_price: pricing.totalPrice,
-    status,
-  };
+  const apiRes = await fetch('/api/custom-commissions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ ...nextConfig, status }),
+  });
 
-  const query = nextConfig.commissionId
-    ? supabase
-        .from('custom_commissions')
-        .update(payload)
-        .eq('id', nextConfig.commissionId)
-        .eq('user_id', userId)
-        .select()
-        .single()
-    : supabase.from('custom_commissions').insert(payload).select().single();
-
-  const { data, error } = await query;
-  if (error || !data) {
-    throw new Error(error?.message || 'Unable to save custom commission.');
+  const contentType = apiRes.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('The custom design service is unavailable right now. Please try again later.');
   }
 
-  return data as CustomCommissionRecord;
+  const json = await apiRes.json();
+  if (!apiRes.ok) {
+    throw new Error(json.error || 'Failed to save custom commission.');
+  }
+  return json.commission as CustomCommissionRecord;
 }
 
 export async function listUserCommissions(userId: string): Promise<CustomCommissionRecord[]> {
@@ -193,19 +159,48 @@ export async function listUserCommissions(userId: string): Promise<CustomCommiss
   if (error) {
     throw new Error(error.message);
   }
-  return (data ?? []) as CustomCommissionRecord[];
+  const commissions = (data ?? []) as CustomCommissionRecord[];
+  return Promise.all(
+    commissions.map(async (commission) => {
+      if (!commission.artwork_storage_path) return commission;
+
+      const { data: signedUrlData } = await supabase.storage
+        .from(ARTWORK_BUCKET)
+        .createSignedUrl(commission.artwork_storage_path, 60 * 60);
+
+      return {
+        ...commission,
+        artwork_public_url: signedUrlData?.signedUrl ?? null,
+      };
+    })
+  );
 }
 
-export async function deleteDraftCommission(commissionId: string, userId: string): Promise<void> {
+export async function deleteDraftCommission(commissionId: string): Promise<void> {
   if (!isSupabaseConfigured) return;
 
-  const { error } = await supabase
-    .from('custom_commissions')
-    .delete()
-    .eq('id', commissionId)
-    .eq('user_id', userId);
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Sign in again before deleting your custom design.');
+  }
 
-  if (error) {
-    throw new Error(error.message);
+  const response = await fetch('/api/custom-commissions', {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ commissionId }),
+  });
+
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('The custom design service is unavailable right now. Please try again later.');
+  }
+
+  const json = await response.json();
+  if (!response.ok) {
+    throw new Error(json.error || 'Unable to delete custom design.');
   }
 }
