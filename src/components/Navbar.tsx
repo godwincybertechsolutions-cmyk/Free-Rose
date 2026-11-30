@@ -55,9 +55,12 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
             <span>Custom Apparel</span>
           </NavLink>
 
+<<<<<<< HEAD
           <NavLink to="/lookbook" className={navLinkClass}>
             Lookbook
           </NavLink>
+=======
+>>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
         </nav>
 
         {/* Zone 3: Sizing Matrix, Member Auth & Bag Action */}
@@ -111,6 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
           to="/custom-apparel"
           className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
+<<<<<<< HEAD
           Custom
         </NavLink>
         <NavLink
@@ -122,6 +126,14 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
         <NavLink
           to="/sizing"
           className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
+=======
+            Apparel
+
+        </button>
+        <button 
+          onClick={() => navigateTo('sizing')}
+          className={currentPage === 'sizing' ? 'text-white font-bold' : ''}
+>>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
         >
           Sizing
         </NavLink>

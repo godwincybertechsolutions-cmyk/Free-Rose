@@ -13,7 +13,6 @@ import { HomePage } from './pages/HomePage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { CollectionDetailPage } from './pages/CollectionDetailPage';
 import { AtelierPage } from './pages/AtelierPage';
-import { LookbookPage } from './pages/LookbookPage';
 import { SizingPage } from './pages/SizingPage';
 import { AuthPage } from './pages/AuthPage';
 import { AccountPage } from './pages/AccountPage';
@@ -85,6 +84,7 @@ function AppShell() {
             path="/custom-apparel"
             element={<AtelierPage onAddCustomToCart={addCustomToCart} />}
           />
+<<<<<<< HEAD
           <Route path="/atelier" element={<Navigate to="/custom-apparel" replace />} />
           <Route path="/lookbook" element={<LookbookPage />} />
           <Route path="/sizing" element={<SizingPage />} />
@@ -101,6 +101,13 @@ function AppShell() {
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+=======
+        )}
+
+        {currentPage === 'sizing' && (
+          <SizingPage />
+        )}
+>>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
       </main>
 
       {/* Product Detail Modal */}

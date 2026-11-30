@@ -7,10 +7,14 @@ export type PageRoute =
   | 'collections'
   | 'collection-detail'
   | 'atelier'
+<<<<<<< HEAD
   | 'lookbook'
   | 'sizing'
   | 'auth'
   | 'account';
+=======
+  | 'sizing';
+>>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
 
 interface NavigationContextType {
   currentPage: PageRoute;
@@ -36,6 +40,47 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   // Scroll to top whenever the path changes
   useEffect(() => {
+<<<<<<< HEAD
+=======
+    const parseHash = () => {
+      const hash = window.location.hash.replace('#', '').trim();
+      if (!hash || hash === '/' || hash === 'home') {
+        setCurrentPage('home');
+        setSelectedCollectionId(null);
+      } else if (hash.startsWith('collection/')) {
+        const id = hash.split('/')[1] as CollectionId;
+        setCurrentPage('collection-detail');
+        setSelectedCollectionId(id);
+      } else if (hash === 'collections') {
+        setCurrentPage('collections');
+        setSelectedCollectionId(null);
+      } else if (hash === 'atelier') {
+        setCurrentPage('atelier');
+      } else if (hash === 'sizing') {
+        setCurrentPage('sizing');
+      } else {
+        setCurrentPage('home');
+      }
+    };
+
+    parseHash();
+    window.addEventListener('hashchange', parseHash);
+    return () => window.removeEventListener('hashchange', parseHash);
+  }, []);
+
+  const navigateTo = (page: PageRoute, collectionId?: CollectionId) => {
+    setCurrentPage(page);
+    if (page === 'collection-detail' && collectionId) {
+      setSelectedCollectionId(collectionId);
+      window.location.hash = `collection/${collectionId}`;
+    } else if (page === 'home') {
+      setSelectedCollectionId(null);
+      window.location.hash = '';
+    } else {
+      setSelectedCollectionId(null);
+      window.location.hash = page;
+    }
+>>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
