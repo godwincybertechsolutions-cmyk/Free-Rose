@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { useNavigation } from '../context/NavigationContext';
-import { CollectionId, Product, CategoryId, GenderType, ApparelSize } from '../types/brand';
+import { CollectionId, Product, CategoryId, GenderType } from '../types/brand';
 import { 
   COLLECTIONS_DATA, 
   CATEGORIES_DATA, 
@@ -11,36 +12,61 @@ import {
   HERO_EDITORIAL_IMAGE
 } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
-import { ArrowLeft, Sparkles, Ruler, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Sparkles, Ruler } from 'lucide-react';
 
 interface CollectionDetailPageProps {
-  collectionId: CollectionId;
+  collectionId?: CollectionId;
   onSelectProduct: (product: Product) => void;
   onQuickAddProduct: (product: Product) => void;
 }
 
 export const CollectionDetailPage: React.FC<CollectionDetailPageProps> = ({
-  collectionId,
+  collectionId: propCollectionId,
   onSelectProduct,
   onQuickAddProduct,
 }) => {
+  const { collectionId: paramCollectionId } = useParams<{ collectionId: string }>();
   const { navigateTo } = useNavigation();
+  const activeId = (paramCollectionId || propCollectionId || '') as CollectionId;
 
   const collection = useMemo(() => {
-    return COLLECTIONS_DATA.find((c) => c.id === collectionId) || COLLECTIONS_DATA[0];
-  }, [collectionId]);
+    return COLLECTIONS_DATA.find((c) => c.id === activeId);
+  }, [activeId]);
 
   const [selectedGender, setSelectedGender] = useState<GenderType | 'all'>('all');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
 
   const collectionProducts = useMemo(() => {
+    if (!collection) return [];
     return PRODUCTS_CATALOG.filter((p) => {
       if (p.collectionId !== collection.id) return false;
       if (selectedGender !== 'all' && p.gender !== selectedGender && p.gender !== 'unisex') return false;
       if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
       return true;
     });
-  }, [collection.id, selectedGender, selectedCategory]);
+  }, [collection, selectedGender, selectedCategory]);
+
+  if (!collection) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-24 text-center space-y-5">
+        <span className="font-technical text-xs uppercase tracking-[0.3em] text-zinc-500 block">
+          Collection Not Found
+        </span>
+        <h1 className="font-editorial text-4xl text-white font-normal">
+          Unknown Collection Archive
+        </h1>
+        <p className="text-sm text-zinc-400 font-light">
+          The collection "{activeId}" does not exist in our current season catalog.
+        </p>
+        <Link
+          to="/collections"
+          className="inline-block px-6 py-3 bg-white text-black text-xs font-semibold uppercase tracking-[0.2em]"
+        >
+          Browse All Collections
+        </Link>
+      </div>
+    );
+  }
 
   const heroImage = 
     collection.id === 'wanisa' ? PRODUCT_WANISA_JACKET :

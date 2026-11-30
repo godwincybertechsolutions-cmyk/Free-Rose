@@ -1,6 +1,7 @@
 import React from 'react';
-import { ShoppingBag, Ruler, Sparkles } from 'lucide-react';
-import { useNavigation } from '../context/NavigationContext';
+import { Link, NavLink } from 'react-router-dom';
+import { ShoppingBag, Ruler, Sparkles, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import freeRoseLogo from '../Public/assets/Logo/Free Rose — Concept A_ Unbound wordmark-Photoroom.png';
 
 interface NavbarProps {
@@ -8,18 +9,20 @@ interface NavbarProps {
   onOpenCart: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  cartCount,
-  onOpenCart,
-}) => {
-  const { currentPage, navigateTo } = useNavigation();
+export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
+  const { user, profile } = useAuth();
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b ${
+      isActive ? 'text-white border-white' : 'border-transparent'
+    }`;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-black/90 backdrop-blur-md border-b border-zinc-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 sm:gap-8">
         {/* Zone 1: Brand Wordmark / Logo */}
-        <button
-          onClick={() => navigateTo('home')}
+        <Link
+          to="/"
           className="text-left group flex items-center gap-3 focus:outline-none"
           aria-label="Free Rose Home"
         >
@@ -32,55 +35,58 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="hidden sm:inline-block text-[10px] tracking-[0.3em] uppercase text-zinc-500 font-technical border-l border-zinc-800 pl-3">
             Apparel
           </span>
-        </button>
+        </Link>
 
         {/* Zone 2: Multipage Navigation Links */}
         <nav className="hidden md:flex items-center gap-7 text-xs font-medium tracking-[0.18em] uppercase text-zinc-400">
-          <button
-            onClick={() => navigateTo('collections')}
-            className={`hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b ${
-              currentPage === 'collections' || currentPage === 'collection-detail' 
-                ? 'text-white border-white' 
-                : 'border-transparent'
-            }`}
-          >
+          <NavLink to="/collections" className={navLinkClass}>
             Collections
-          </button>
-          
-          <button
-            onClick={() => navigateTo('atelier')}
-            className={`hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b flex items-center gap-1.5 ${
-              currentPage === 'atelier' ? 'text-white border-white' : 'border-transparent'
-            }`}
+          </NavLink>
+
+          <NavLink
+            to="/custom-apparel"
+            className={({ isActive }) =>
+              `hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b flex items-center gap-1.5 ${
+                isActive ? 'text-white border-white' : 'border-transparent'
+              }`
+            }
           >
             <Sparkles className="w-3 h-3 text-zinc-400" />
             <span>Custom Apparel</span>
-          </button>
+          </NavLink>
 
-          <button
-            onClick={() => navigateTo('lookbook')}
-            className={`hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b ${
-              currentPage === 'lookbook' ? 'text-white border-white' : 'border-transparent'
-            }`}
-          >
+          <NavLink to="/lookbook" className={navLinkClass}>
             Lookbook
-          </button>
+          </NavLink>
         </nav>
 
-        {/* Zone 3: Sizing Matrix & Bag Action */}
-        <div className="flex items-center gap-3.5 shrink-0">
-          <button
-            onClick={() => navigateTo('sizing')}
-            className={`hidden sm:flex items-center gap-2 text-xs tracking-wider uppercase transition-colors py-2 px-3 border rounded-none ${
-              currentPage === 'sizing'
-                ? 'border-white bg-zinc-900 text-white'
-                : 'border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
-            }`}
+        {/* Zone 3: Sizing Matrix, Member Auth & Bag Action */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <NavLink
+            to="/sizing"
+            className={({ isActive }) =>
+              `hidden lg:flex items-center gap-2 text-xs tracking-wider uppercase transition-colors py-2 px-3 border rounded-none ${
+                isActive
+                  ? 'border-white bg-zinc-900 text-white'
+                  : 'border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700'
+              }`
+            }
             title="Luxury Sizing & Measurements (S to XL)"
           >
             <Ruler className="w-3.5 h-3.5" />
             <span className="font-technical text-[11px]">Size Matrix</span>
-          </button>
+          </NavLink>
+
+          <Link
+            to={user ? '/account' : '/auth'}
+            className="flex items-center gap-2 text-xs tracking-wider uppercase transition-colors py-2 px-3 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-600"
+            title={user ? 'Member Dossier & Orders' : 'Sign In or Create Account'}
+          >
+            <User className="w-3.5 h-3.5" />
+            <span className="font-technical text-[11px] hidden sm:inline max-w-[110px] truncate">
+              {user ? profile?.full_name || 'Account' : 'Sign In'}
+            </span>
+          </Link>
 
           <button
             onClick={onOpenCart}
@@ -88,40 +94,43 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label={`Shopping bag containing ${cartCount} items`}
           >
             <ShoppingBag className="w-4 h-4" />
-            <span className="font-technical text-[11px]">
-              BAG ({cartCount})
-            </span>
+            <span className="font-technical text-[11px]">BAG ({cartCount})</span>
           </button>
         </div>
       </div>
 
       {/* Mobile Sub-Navigation Bar */}
       <div className="md:hidden flex items-center justify-around py-2.5 border-t border-zinc-900 bg-zinc-950 text-[11px] font-technical uppercase tracking-wider text-zinc-400">
-        <button 
-          onClick={() => navigateTo('collections')}
-          className={currentPage === 'collections' ? 'text-white font-bold' : ''}
+        <NavLink
+          to="/collections"
+          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
           Collections
-        </button>
-        <button 
-          onClick={() => navigateTo('atelier')}
-          className={currentPage === 'atelier' ? 'text-white font-bold' : ''}
+        </NavLink>
+        <NavLink
+          to="/custom-apparel"
+          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
-            Apparel
-
-        </button>
-        <button 
-          onClick={() => navigateTo('lookbook')}
-          className={currentPage === 'lookbook' ? 'text-white font-bold' : ''}
+          Custom
+        </NavLink>
+        <NavLink
+          to="/lookbook"
+          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
           Lookbook
-        </button>
-        <button 
-          onClick={() => navigateTo('sizing')}
-          className={currentPage === 'sizing' ? 'text-white font-bold' : ''}
+        </NavLink>
+        <NavLink
+          to="/sizing"
+          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
           Sizing
-        </button>
+        </NavLink>
+        <NavLink
+          to={user ? '/account' : '/auth'}
+          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
+        >
+          {user ? 'Account' : 'Sign In'}
+        </NavLink>
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useNavigation } from '../context/NavigationContext';
 import { Product, CollectionId, CategoryId, GenderType, ApparelSize } from '../types/brand';
 import { COLLECTIONS_DATA, CATEGORIES_DATA, PRODUCTS_CATALOG } from '../data/products';
@@ -15,11 +16,27 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   onQuickAddProduct,
 }) => {
   const { navigateTo } = useNavigation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedCollection, setSelectedCollection] = useState<CollectionId | 'all'>('all');
-  const [selectedGender, setSelectedGender] = useState<GenderType | 'all'>('all');
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
-  const [selectedSize, setSelectedSize] = useState<ApparelSize | 'all'>('all');
+  const selectedCollection = (searchParams.get('collection') || 'all') as CollectionId | 'all';
+  const selectedGender = (searchParams.get('gender') || 'all') as GenderType | 'all';
+  const selectedCategory = (searchParams.get('category') || 'all') as CategoryId | 'all';
+  const selectedSize = (searchParams.get('size') || 'all') as ApparelSize | 'all';
+
+  const updateFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'all') {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSelectedCollection = (val: CollectionId | 'all') => updateFilter('collection', val);
+  const setSelectedGender = (val: GenderType | 'all') => updateFilter('gender', val);
+  const setSelectedCategory = (val: CategoryId | 'all') => updateFilter('category', val);
+  const setSelectedSize = (val: ApparelSize | 'all') => updateFilter('size', val);
 
   const filteredProducts = useMemo(() => {
     return PRODUCTS_CATALOG.filter((p) => {
@@ -40,10 +57,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   }, [selectedCollection, selectedGender, selectedCategory, selectedSize]);
 
   const resetFilters = () => {
-    setSelectedCollection('all');
-    setSelectedGender('all');
-    setSelectedCategory('all');
-    setSelectedSize('all');
+    setSearchParams({}, { replace: true });
   };
 
   const isFiltered = selectedCollection !== 'all' || selectedGender !== 'all' || selectedCategory !== 'all' || selectedSize !== 'all';

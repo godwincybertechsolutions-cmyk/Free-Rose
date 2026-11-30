@@ -1,10 +1,14 @@
 import { Product } from '../types/brand';
+import heroEditorialImage from '../assets/images/hero_free_rose_editorial_1794300250633.jpg';
+import productWanisaJacket from '../assets/images/product_wanisa_denim_jacket_1794300250972.jpg';
+import productMashujaaJersey from '../assets/images/product_mashujaa_jersey_1794300252517.jpg';
+import productCanvasArt from '../assets/images/product_canvas_painting_art_1794300251660.jpg';
 
-// Generated assets
-export const HERO_EDITORIAL_IMAGE = '/src/assets/images/hero_free_rose_editorial_1794300250633.jpg';
-export const PRODUCT_WANISA_JACKET = '/src/assets/images/product_wanisa_denim_jacket_1794300250972.jpg';
-export const PRODUCT_MASHUJAA_JERSEY = '/src/assets/images/product_mashujaa_jersey_1794300252517.jpg';
-export const PRODUCT_CANVAS_ART = '/src/assets/images/product_canvas_painting_art_1794300251660.jpg';
+// Bundled assets
+export const HERO_EDITORIAL_IMAGE = heroEditorialImage;
+export const PRODUCT_WANISA_JACKET = productWanisaJacket;
+export const PRODUCT_MASHUJAA_JERSEY = productMashujaaJersey;
+export const PRODUCT_CANVAS_ART = productCanvasArt;
 
 export const COLLECTIONS_DATA = [
   {

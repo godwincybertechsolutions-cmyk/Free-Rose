@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider, useCart } from './context/CartContext';
 import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer } from './components/CartDrawer';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 import { HomePage } from './pages/HomePage';
 import { CollectionsPage } from './pages/CollectionsPage';
@@ -11,126 +15,28 @@ import { CollectionDetailPage } from './pages/CollectionDetailPage';
 import { AtelierPage } from './pages/AtelierPage';
 import { LookbookPage } from './pages/LookbookPage';
 import { SizingPage } from './pages/SizingPage';
+import { AuthPage } from './pages/AuthPage';
+import { AccountPage } from './pages/AccountPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-import { PRODUCT_WANISA_JACKET } from './data/products';
-import { Product, CartItem, ApparelSize, GenderType, CustomScreenPrintConfig } from './types/brand';
+import { Product } from './types/brand';
 
-function MainApp() {
-  const { currentPage, selectedCollectionId, navigateTo } = useNavigation();
+function AppShell() {
+  const { navigateTo } = useNavigation();
+  const {
+    cartItems,
+    cartCount,
+    isCartOpen,
+    setIsCartOpen,
+    toastMessage,
+    addToCart,
+    addCustomToCart,
+    updateQuantity,
+    removeItem,
+    clearCart,
+  } = useCart();
 
-  // Cart state initialized with an iconic launch piece
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: 'initial-item-1',
-      productId: 'wanisa-01',
-      productName: 'Wanisa Archival Raw Denim Jacket',
-      collectionName: 'Wanisa Collection',
-      categoryName: 'Denim Jackets',
-      gender: 'unisex',
-      size: 'L',
-      price: 380,
-      image: PRODUCT_WANISA_JACKET,
-      quantity: 1,
-      inkFinish: 'Matte Water-Base Discharge',
-      giftCardMessage: 'Dedicated to Rose — with eternal admiration.'
-    }
-  ]);
-
-  // UI state
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const showToast = (message: string) => {
-    setToastMessage(message);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
-  };
-
-  // Cart operations
-  const handleAddToCart = (
-    product: Product,
-    size: ApparelSize,
-    gender: GenderType,
-    quantity: number,
-    giftMessage?: string
-  ) => {
-    const newItem: CartItem = {
-      id: `cart-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      productId: product.id,
-      productName: product.name,
-      collectionName: product.collectionName,
-      categoryName: product.categoryName,
-      gender,
-      size,
-      price: product.price,
-      image: product.image,
-      quantity,
-      inkFinish: product.screenPrintInk,
-      giftCardMessage: giftMessage,
-    };
-
-    setCartItems((prev) => [newItem, ...prev]);
-    showToast(`Added "${product.name}" (${size}) to your Bag.`);
-  };
-
-  const handleAddCustomToCart = (config: CustomScreenPrintConfig) => {
-    const getBasePrice = () => {
-      switch (config.garmentType) {
-        case 'Raw Denim Jacket': return 390;
-        case 'Selvedge Denim Trouser': return 295;
-        case 'Mesh Jersey': return 215;
-        case 'Court Shorts': return 165;
-        case 'Archival Canvas': return 680;
-        case 'Heavyweight Luxury Tee':
-        default: return 165;
-      }
-    };
-
-    const newItem: CartItem = {
-      id: `custom-${Date.now()}`,
-      productId: 'custom-bespoke',
-      productName: `Custom ${config.garmentType}`,
-      collectionName: 'Custom Apparel Collection',
-      categoryName: config.garmentType,
-      gender: config.gender,
-      size: config.size,
-      price: getBasePrice(),
-      image: PRODUCT_WANISA_JACKET,
-      quantity: 1,
-      inkFinish: config.inkFinish,
-      isCustom: true,
-      customDetails: config,
-      giftCardMessage: config.customDedicationText ? `Custom print text: "${config.customDedicationText}"` : undefined
-    };
-
-    setCartItems((prev) => [newItem, ...prev]);
-    setIsCartOpen(true);
-    showToast(`Custom ${config.garmentType} added to your Bag.`);
-  };
-
-  const handleUpdateQuantity = (id: string, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.id === id) {
-            const nextQty = item.quantity + delta;
-            return nextQty > 0 ? { ...item, quantity: nextQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
-    );
-  };
-
-  const handleRemoveItem = (id: string) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const handleClearCart = () => {
-    setCartItems([]);
-  };
 
   return (
     <div className="min-h-screen bg-black text-white font-body selection:bg-white selection:text-black flex flex-col justify-between">
@@ -143,69 +49,79 @@ function MainApp() {
       )}
 
       {/* Persistent Multipage Top Bar */}
-      <Navbar
-        cartCount={cartItems.reduce((acc, i) => acc + i.quantity, 0)}
-        onOpenCart={() => setIsCartOpen(true)}
-      />
+      <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} />
 
       {/* Main Multipage View Router */}
       <main className="flex-1">
-        {currentPage === 'home' && (
-          <HomePage
-            onSelectProduct={(p) => setSelectedProduct(p)}
-            onQuickAddProduct={(p) => setSelectedProduct(p)}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                onSelectProduct={(p) => setSelectedProduct(p)}
+                onQuickAddProduct={(p) => setSelectedProduct(p)}
+              />
+            }
           />
-        )}
-
-        {currentPage === 'collections' && (
-          <CollectionsPage
-            onSelectProduct={(p) => setSelectedProduct(p)}
-            onQuickAddProduct={(p) => setSelectedProduct(p)}
+          <Route
+            path="/collections"
+            element={
+              <CollectionsPage
+                onSelectProduct={(p) => setSelectedProduct(p)}
+                onQuickAddProduct={(p) => setSelectedProduct(p)}
+              />
+            }
           />
-        )}
-
-        {currentPage === 'collection-detail' && (
-          <CollectionDetailPage
-            collectionId={selectedCollectionId || 'wanisa'}
-            onSelectProduct={(p) => setSelectedProduct(p)}
-            onQuickAddProduct={(p) => setSelectedProduct(p)}
+          <Route
+            path="/collections/:collectionId"
+            element={
+              <CollectionDetailPage
+                onSelectProduct={(p) => setSelectedProduct(p)}
+                onQuickAddProduct={(p) => setSelectedProduct(p)}
+              />
+            }
           />
-        )}
-
-        {currentPage === 'atelier' && (
-          <AtelierPage
-            onAddCustomToCart={handleAddCustomToCart}
+          <Route
+            path="/custom-apparel"
+            element={<AtelierPage onAddCustomToCart={addCustomToCart} />}
           />
-        )}
-
-        {currentPage === 'lookbook' && (
-          <LookbookPage />
-        )}
-
-        {currentPage === 'sizing' && (
-          <SizingPage />
-        )}
+          <Route path="/atelier" element={<Navigate to="/custom-apparel" replace />} />
+          <Route path="/lookbook" element={<LookbookPage />} />
+          <Route path="/sizing" element={<SizingPage />} />
+          <Route path="/auth" element={<AuthPage defaultMode="login" />} />
+          <Route path="/login" element={<AuthPage defaultMode="login" />} />
+          <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <AccountPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
 
       {/* Product Detail Modal */}
       <ProductModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
-        onAddToCart={handleAddToCart}
+        onAddToCart={addToCart}
         onOpenSizing={() => {
           setSelectedProduct(null);
           navigateTo('sizing');
         }}
       />
 
-      {/* Slide-over Cart & Checkout Drawer */}
+      {/* Slide-over Cart & Authenticated Checkout Drawer */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
+        onUpdateQuantity={updateQuantity}
+        onRemoveItem={removeItem}
+        onClearCart={clearCart}
         onOpenAtelier={() => navigateTo('atelier')}
       />
 
@@ -217,8 +133,14 @@ function MainApp() {
 
 export default function App() {
   return (
-    <NavigationProvider>
-      <MainApp />
-    </NavigationProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <NavigationProvider>
+            <AppShell />
+          </NavigationProvider>
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

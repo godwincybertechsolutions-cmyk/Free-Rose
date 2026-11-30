@@ -1,22 +1,36 @@
 import React, { useState } from 'react';
 import { useNavigation } from '../context/NavigationContext';
-import { Heart, ArrowRight, Check } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { subscribeToSociety } from '../services/newsletterService';
+import { ArrowRight, Check } from 'lucide-react';
 import { COLLECTIONS_DATA } from '../data/products';
 import freeRoseLogo from '../Public/assets/Logo/Free Rose — Concept A_ Unbound wordmark-Photoroom.png';
 
 export const Footer: React.FC = () => {
   const { navigateTo } = useNavigation();
+  const { user } = useAuth();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
-    setTimeout(() => {
+    if (!email.trim()) return;
+    setSubscribeError(null);
+    setSubscribing(true);
+    try {
+      await subscribeToSociety(email, user?.id);
+      setSubscribed(true);
       setEmail('');
-      setSubscribed(false);
-    }, 4500);
+      window.setTimeout(() => {
+        setSubscribed(false);
+      }, 4500);
+    } catch (err) {
+      setSubscribeError(err instanceof Error ? err.message : 'Subscription failed.');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -58,13 +72,16 @@ export const Footer: React.FC = () => {
                     />
                     <button
                       type="submit"
-                      className="bg-white hover:bg-zinc-200 text-black px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase transition-colors whitespace-nowrap shrink-0 focus:outline-none focus:ring-1 focus:ring-white flex items-center justify-center gap-2"
+                      disabled={subscribing}
+                      className="bg-white hover:bg-zinc-200 text-black px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase transition-colors whitespace-nowrap shrink-0 focus:outline-none focus:ring-1 focus:ring-white flex items-center justify-center gap-2 disabled:opacity-50"
                     >
-                      <span>Join the Society</span>
+                      <span>{subscribing ? 'Joining...' : 'Join the Society'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
-
+                  {subscribeError && (
+                    <p className="text-[11px] font-technical text-red-400">{subscribeError}</p>
+                  )}
                 </form>
               )}
             </div>

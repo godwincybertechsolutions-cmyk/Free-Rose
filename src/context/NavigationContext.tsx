@@ -1,13 +1,16 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { CollectionId } from '../types/brand';
+import React, { createContext, useContext, useEffect, useMemo, useCallback } from 'react';
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import type { CollectionId } from '../types/brand';
 
-export type PageRoute = 
+export type PageRoute =
   | 'home'
   | 'collections'
   | 'collection-detail'
   | 'atelier'
   | 'lookbook'
-  | 'sizing';
+  | 'sizing'
+  | 'auth'
+  | 'account';
 
 interface NavigationContextType {
   currentPage: PageRoute;
@@ -17,54 +20,63 @@ interface NavigationContextType {
 
 const NavigationContext = createContext<NavigationContextType | undefined>(undefined);
 
+const ROUTE_PATHS: Record<Exclude<PageRoute, 'collection-detail'>, string> = {
+  home: '/',
+  collections: '/collections',
+  atelier: '/custom-apparel',
+  lookbook: '/lookbook',
+  sizing: '/sizing',
+  auth: '/auth',
+  account: '/account',
+};
+
 export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
-  const [selectedCollectionId, setSelectedCollectionId] = useState<CollectionId | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  // Sync with window.location.hash for true browser history & direct URL support
+  // Scroll to top whenever the path changes
   useEffect(() => {
-    const parseHash = () => {
-      const hash = window.location.hash.replace('#', '').trim();
-      if (!hash || hash === '/' || hash === 'home') {
-        setCurrentPage('home');
-        setSelectedCollectionId(null);
-      } else if (hash.startsWith('collection/')) {
-        const id = hash.split('/')[1] as CollectionId;
-        setCurrentPage('collection-detail');
-        setSelectedCollectionId(id);
-      } else if (hash === 'collections') {
-        setCurrentPage('collections');
-        setSelectedCollectionId(null);
-      } else if (hash === 'atelier') {
-        setCurrentPage('atelier');
-      } else if (hash === 'lookbook') {
-        setCurrentPage('lookbook');
-      } else if (hash === 'sizing') {
-        setCurrentPage('sizing');
-      } else {
-        setCurrentPage('home');
-      }
-    };
-
-    parseHash();
-    window.addEventListener('hashchange', parseHash);
-    return () => window.removeEventListener('hashchange', parseHash);
-  }, []);
-
-  const navigateTo = (page: PageRoute, collectionId?: CollectionId) => {
-    setCurrentPage(page);
-    if (page === 'collection-detail' && collectionId) {
-      setSelectedCollectionId(collectionId);
-      window.location.hash = `collection/${collectionId}`;
-    } else if (page === 'home') {
-      setSelectedCollectionId(null);
-      window.location.hash = '';
-    } else {
-      setSelectedCollectionId(null);
-      window.location.hash = page;
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [location.pathname]);
+
+  const { currentPage, selectedCollectionId } = useMemo(() => {
+    const path = location.pathname;
+    const collectionMatch = matchPath('/collections/:collectionId', path);
+    if (collectionMatch?.params.collectionId) {
+      return {
+        currentPage: 'collection-detail' as PageRoute,
+        selectedCollectionId: collectionMatch.params.collectionId as CollectionId,
+      };
+    }
+
+    if (path === '/collections') return { currentPage: 'collections' as PageRoute, selectedCollectionId: null };
+    if (path === '/custom-apparel' || path === '/atelier') {
+      return { currentPage: 'atelier' as PageRoute, selectedCollectionId: null };
+    }
+    if (path === '/lookbook') return { currentPage: 'lookbook' as PageRoute, selectedCollectionId: null };
+    if (path === '/sizing') return { currentPage: 'sizing' as PageRoute, selectedCollectionId: null };
+    if (path === '/auth' || path === '/login' || path === '/signup') {
+      return { currentPage: 'auth' as PageRoute, selectedCollectionId: null };
+    }
+    if (path === '/account') return { currentPage: 'account' as PageRoute, selectedCollectionId: null };
+
+    return { currentPage: 'home' as PageRoute, selectedCollectionId: null };
+  }, [location.pathname]);
+
+  const navigateTo = useCallback(
+    (page: PageRoute, collectionId?: CollectionId) => {
+      if (page === 'collection-detail' && collectionId) {
+        navigate(`/collections/${collectionId}`);
+        return;
+      }
+      if (page === 'collection-detail') {
+        navigate('/collections');
+        return;
+      }
+      navigate(ROUTE_PATHS[page]);
+    },
+    [navigate]
+  );
 
   return (
     <NavigationContext.Provider value={{ currentPage, selectedCollectionId, navigateTo }}>
