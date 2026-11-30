@@ -84,9 +84,7 @@ function AppShell() {
             path="/custom-apparel"
             element={<AtelierPage onAddCustomToCart={addCustomToCart} />}
           />
-<<<<<<< HEAD
           <Route path="/atelier" element={<Navigate to="/custom-apparel" replace />} />
-          <Route path="/lookbook" element={<LookbookPage />} />
           <Route path="/sizing" element={<SizingPage />} />
           <Route path="/auth" element={<AuthPage defaultMode="login" />} />
           <Route path="/login" element={<AuthPage defaultMode="login" />} />
@@ -101,13 +99,6 @@ function AppShell() {
           />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-=======
-        )}
-
-        {currentPage === 'sizing' && (
-          <SizingPage />
-        )}
->>>>>>> 4f9773030ec2c7bf35cb1c302221099358e8ae34
       </main>
 
       {/* Product Detail Modal */}
