@@ -143,7 +143,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               <div className="space-y-2">
                 <span className="text-xs font-technical tracking-[0.25em] uppercase text-zinc-500 block">
-                  Order Confirmed · Preparing Silkscreen
+                  Order Request Received · Pending Confirmation
                 </span>
                 <h3 className="font-editorial text-3xl text-white">
                   Thank You, {confirmedOrder.customer_name}
@@ -178,7 +178,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               <p className="font-body text-xs text-zinc-400 font-light leading-relaxed">
-                Your screen-printed piece is queued for hand-pulling at Free Rose Apparel. Track this order anytime inside your Member Dossier.
+                Your request is saved to your Member Dossier and is awaiting confirmation. This is not a payment receipt; payment processing is not enabled yet.
               </p>
 
               <div className="flex flex-col gap-2">
@@ -454,7 +454,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <span>Persisting Order to Atelier...</span>
                   ) : (
                     <>
-                      <span>Confirm Your Order</span>
+                      <span>Submit Order Request</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

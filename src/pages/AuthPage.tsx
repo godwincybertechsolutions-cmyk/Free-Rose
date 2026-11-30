@@ -75,12 +75,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ defaultMode = 'login' }) => 
           window.setTimeout(() => setIsCartOpen(true), 80);
         }
       } else {
+        const callbackUrl = new URL(
+          import.meta.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ||
+            `${window.location.origin}/auth/callback`
+        );
+        callbackUrl.searchParams.set('redirect', redirectTo);
+        if (shouldOpenBag) callbackUrl.searchParams.set('openBag', '1');
+
         const result = await signUp({
           email,
           password,
           fullName,
           phone,
           defaultShippingAddress: shippingAddress,
+          emailRedirectTo: callbackUrl.toString(),
         });
 
         if (result.needsEmailConfirmation) {

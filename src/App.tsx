@@ -15,6 +15,7 @@ import { CollectionDetailPage } from './pages/CollectionDetailPage';
 import { AtelierPage } from './pages/AtelierPage';
 import { SizingPage } from './pages/SizingPage';
 import { AuthPage } from './pages/AuthPage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { AccountPage } from './pages/AccountPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -86,6 +87,7 @@ function AppShell() {
           />
           <Route path="/atelier" element={<Navigate to="/custom-apparel" replace />} />
           <Route path="/sizing" element={<SizingPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/auth" element={<AuthPage defaultMode="login" />} />
           <Route path="/login" element={<AuthPage defaultMode="login" />} />
           <Route path="/signup" element={<AuthPage defaultMode="signup" />} />

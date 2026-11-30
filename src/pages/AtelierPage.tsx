@@ -74,7 +74,7 @@ export const AtelierPage: React.FC<AtelierPageProps> = ({ onAddCustomToCart }) =
   const handleDelete = async (id: string) => {
     if (!user) return;
     try {
-      await deleteDraftCommission(id, user.id);
+      await deleteDraftCommission(id);
       setSavedCommissions((prev) => prev.filter((item) => item.id !== id));
       showToast('Custom design draft removed.');
     } catch (err) {
