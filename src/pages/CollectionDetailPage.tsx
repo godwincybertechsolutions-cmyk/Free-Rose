@@ -12,7 +12,7 @@ import {
   HERO_EDITORIAL_IMAGE
 } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
-import { ArrowLeft, Sparkles, Ruler } from 'lucide-react';
+import { ArrowLeft, Ruler } from 'lucide-react';
 
 interface CollectionDetailPageProps {
   collectionId?: CollectionId;
@@ -134,13 +134,6 @@ export const CollectionDetailPage: React.FC<CollectionDetailPageProps> = ({
 
           <div className="flex items-center gap-4 pt-2">
             <button
-              onClick={() => navigateTo('atelier')}
-              className="px-5 py-3 bg-white text-black text-xs font-semibold uppercase tracking-[0.2em] hover:bg-zinc-200 transition-colors flex items-center gap-2"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Custom Apparel Commission</span>
-            </button>
-            <button
               onClick={() => navigateTo('sizing')}
               className="px-5 py-3 border border-zinc-800 text-zinc-300 text-xs font-technical uppercase tracking-widest hover:border-white hover:text-white transition-colors flex items-center gap-2"
             >
@@ -223,7 +216,7 @@ export const CollectionDetailPage: React.FC<CollectionDetailPageProps> = ({
       ) : (
         <div className="py-16 text-center border border-zinc-800 p-8 space-y-4">
           <h3 className="font-editorial text-2xl text-white">No items match this sub-filter</h3>
-          <p className="text-xs text-zinc-400">Reset your filters or commission a bespoke 1-of-1 custom piece.</p>
+          <p className="text-xs text-zinc-400">Reset your filters to explore all pieces in this collection.</p>
           <button
             onClick={() => { setSelectedGender('all'); setSelectedCategory('all'); }}
             className="px-6 py-2 border border-zinc-700 text-xs font-technical uppercase tracking-widest text-white"

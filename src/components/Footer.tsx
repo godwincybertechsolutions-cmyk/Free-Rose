@@ -143,14 +143,6 @@ export const Footer: React.FC = () => {
                   </button>
                 </li>
               ))}
-              <li>
-                <button 
-                  onClick={() => navigateTo('atelier')}
-                  className="text-white hover:text-zinc-300 transition-colors uppercase tracking-wider font-semibold text-left"
-                >
-                  Custom Piece
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -162,10 +154,10 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs font-technical text-zinc-400">
               <li>
                 <button 
-                  onClick={() => navigateTo('atelier')}
+                  onClick={() => navigateTo('collections')}
                   className="hover:text-white transition-colors uppercase tracking-wider text-left"
                 >
-                  1-of-1 Apparel Commission
+                  All Collections
                 </button>
               </li>
               <li>

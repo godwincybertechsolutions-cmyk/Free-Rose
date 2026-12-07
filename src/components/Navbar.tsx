@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ShoppingBag, Ruler, Sparkles, User } from 'lucide-react';
+import { ShoppingBag, Ruler, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import freeRoseLogo from '../Public/assets/Logo/Free Rose — Concept A_ Unbound wordmark-Photoroom.png';
 
@@ -42,20 +42,9 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
           <NavLink to="/collections" className={navLinkClass}>
             Collections
           </NavLink>
-
-          <NavLink
-            to="/custom-apparel"
-            className={({ isActive }) =>
-              `hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 border-b flex items-center gap-1.5 ${
-                isActive ? 'text-white border-white' : 'border-transparent'
-              }`
-            }
-          >
-            <Sparkles className="w-3 h-3 text-zinc-400" />
-            <span>Custom Apparel</span>
+          <NavLink to="/sizing" className={navLinkClass}>
+            Sizing
           </NavLink>
-
-
         </nav>
 
         {/* Zone 3: Sizing Matrix, Member Auth & Bag Action */}
@@ -104,12 +93,6 @@ export const Navbar: React.FC<NavbarProps> = ({ cartCount, onOpenCart }) => {
           className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
         >
           Collections
-        </NavLink>
-        <NavLink
-          to="/custom-apparel"
-          className={({ isActive }) => (isActive ? 'text-white font-bold' : '')}
-        >
-          Custom Apparel
         </NavLink>
         <NavLink
           to="/sizing"

@@ -2,20 +2,18 @@ import React, { useState, useMemo } from 'react';
 import { Product, CollectionId, CategoryId, GenderType, ApparelSize } from '../types/brand';
 import { COLLECTIONS_DATA, CATEGORIES_DATA } from '../data/products';
 import { ProductCard } from './ProductCard';
-import { Filter, RotateCcw, Sparkles } from 'lucide-react';
+import { Filter, RotateCcw } from 'lucide-react';
 
 interface ProductGridProps {
   products: Product[];
   onSelectProduct: (product: Product) => void;
   onQuickAddProduct: (product: Product) => void;
-  onOpenAtelier: () => void;
 }
 
 export const ProductGrid: React.FC<ProductGridProps> = ({
   products,
   onSelectProduct,
   onQuickAddProduct,
-  onOpenAtelier,
 }) => {
   const [selectedCollection, setSelectedCollection] = useState<CollectionId | 'all'>('all');
   const [selectedGender, setSelectedGender] = useState<GenderType | 'all'>('all');
@@ -78,13 +76,6 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             <span className="font-technical text-[11px] tracking-widest text-zinc-400 uppercase">
               Curated Collections
             </span>
-            <button
-              onClick={onOpenAtelier}
-              className="text-[11px] font-technical tracking-wider uppercase text-zinc-400 hover:text-white flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Launch Custom Studio</span>
-            </button>
           </div>
 
           {/* Clean Segmented Bar */}
@@ -136,14 +127,6 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
                 {activeCollectionInfo.description}
               </p>
             </div>
-            {activeCollectionInfo.id === 'custom' && (
-              <button
-                onClick={onOpenAtelier}
-                className="self-start md:self-center shrink-0 px-5 py-2.5 bg-white text-black text-xs font-semibold uppercase tracking-widest hover:bg-zinc-200 transition-colors"
-              >
-                Open Apparel Configurator
-              </button>
-            )}
           </div>
         )}
 
@@ -240,7 +223,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
           <div className="py-20 text-center border border-dashed border-zinc-800 p-8 space-y-4">
             <h3 className="font-editorial text-2xl text-white">No creations match this selection</h3>
             <p className="text-zinc-400 text-sm max-w-md mx-auto font-light">
-              Try adjusting the gender, garment category, or size filter, or commission a Custom Piece in our Apparel studio.
+              Try adjusting the gender, garment category, or size filter to explore our catalogue.
             </p>
             <button
               onClick={resetFilters}

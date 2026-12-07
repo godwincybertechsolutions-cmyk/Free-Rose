@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNavigation } from '../context/NavigationContext';
+import { useCart } from '../context/CartContext';
 import { Product, CollectionId, CategoryId, GenderType, ApparelSize } from '../types/brand';
 import { COLLECTIONS_DATA, CATEGORIES_DATA, PRODUCTS_CATALOG } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
-import { Sparkles, RotateCcw, Ruler, ArrowRight } from 'lucide-react';
+import { RotateCcw, Ruler, ArrowRight } from 'lucide-react';
 
 interface CollectionsPageProps {
   onSelectProduct: (product: Product) => void;
@@ -16,7 +17,19 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
   onQuickAddProduct,
 }) => {
   const { navigateTo } = useNavigation();
+  const { showToast, setIsCartOpen } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get('payment') === 'cancelled') {
+      showToast('Stripe checkout was cancelled. Your bag is still saved.');
+      setIsCartOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('payment');
+      next.delete('order');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams, showToast, setIsCartOpen]);
 
   const selectedCollection = (searchParams.get('collection') || 'all') as CollectionId | 'all';
   const selectedGender = (searchParams.get('gender') || 'all') as GenderType | 'all';
@@ -94,13 +107,6 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
           <span className="font-technical text-[11px] tracking-widest text-zinc-400 uppercase">
             Curated Collections
           </span>
-          <button
-            onClick={() => navigateTo('atelier')}
-            className="text-[11px] font-technical tracking-wider uppercase text-zinc-400 hover:text-white flex items-center gap-1.5"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Launch Custom Studio</span>
-          </button>
         </div>
 
         {/* Clean Segmented Bar */}
@@ -253,7 +259,7 @@ export const CollectionsPage: React.FC<CollectionsPageProps> = ({
         <div className="py-20 text-center border border-dashed border-zinc-800 p-8 space-y-4">
           <h3 className="font-editorial text-2xl text-white">No creations match this selection</h3>
           <p className="text-zinc-400 text-sm max-w-md mx-auto font-light">
-            Try adjusting the gender, garment category, or size filter, or commission a Custom Piece in our Apparel studio.
+            Try adjusting the gender, garment category, or size filter to explore our catalogue.
           </p>
           <button
             onClick={resetFilters}

@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC = () => {
         This Garment Page Does Not Exist
       </h1>
       <p className="font-body text-sm text-zinc-400 font-light max-w-md mx-auto">
-        The route you requested could not be found in the Free Rose catalogue. Explore our collections or craft a 1-of-1 piece in our Custom Apparel studio.
+        The route you requested could not be found in the Free Rose catalogue. Explore our collections or return home.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
         <Link

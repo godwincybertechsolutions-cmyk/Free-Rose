@@ -12,7 +12,6 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { CollectionDetailPage } from './pages/CollectionDetailPage';
-import { AtelierPage } from './pages/AtelierPage';
 import { SizingPage } from './pages/SizingPage';
 import { AuthPage } from './pages/AuthPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
@@ -30,7 +29,6 @@ function AppShell() {
     setIsCartOpen,
     toastMessage,
     addToCart,
-    addCustomToCart,
     updateQuantity,
     removeItem,
     clearCart,
@@ -81,11 +79,6 @@ function AppShell() {
               />
             }
           />
-          <Route
-            path="/custom-apparel"
-            element={<AtelierPage onAddCustomToCart={addCustomToCart} />}
-          />
-          <Route path="/atelier" element={<Navigate to="/custom-apparel" replace />} />
           <Route path="/sizing" element={<SizingPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/auth" element={<AuthPage defaultMode="login" />} />
@@ -122,7 +115,6 @@ function AppShell() {
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeItem}
         onClearCart={clearCart}
-        onOpenAtelier={() => navigateTo('atelier')}
       />
 
       {/* Persistent Luxury Footer */}

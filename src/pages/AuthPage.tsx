@@ -123,7 +123,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ defaultMode = 'login' }) => 
               {mode === 'login' ? 'Member Sign In' : 'Join the Atelier'}
             </h1>
             <p className="font-body text-sm text-zinc-400 font-light leading-relaxed">
-              Sign up or sign in to complete apparel purchases, upload and save custom silkscreen designs, and track every hand-pulled commission from our Nairobi studio.
+              Sign up or sign in to complete apparel purchases via card or M-Pesa, save your shipping dossier, and track every hand-pulled piece from our Nairobi studio.
             </p>
           </div>
 
@@ -138,8 +138,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ defaultMode = 'login' }) => 
             <div className="flex items-start gap-3">
               <Sparkles className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
               <div>
-                <span className="text-white uppercase tracking-wider block">Saved Custom Commissions</span>
-                <span className="text-zinc-500">Save custom garment drafts, store uploaded artwork securely, and reorder your 1-of-1 designs anytime.</span>
+                <span className="text-white uppercase tracking-wider block">Flexible Luxury Payments</span>
+                <span className="text-zinc-500">Complete checkout seamlessly with global cards via Stripe or instant M-Pesa STK Push via Daraja.</span>
               </div>
             </div>
             <div className="flex items-start gap-3">

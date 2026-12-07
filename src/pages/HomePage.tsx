@@ -10,7 +10,7 @@ import {
 } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
 import { Product } from '../types/brand';
-import { ArrowRight, Sparkles, Heart, Layers, Ruler } from 'lucide-react';
+import { ArrowRight, Ruler } from 'lucide-react';
 
 interface HomePageProps {
   onSelectProduct: (product: Product) => void;
@@ -58,10 +58,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </button>
 
                 <button
-                  onClick={() => navigateTo('atelier')}
+                  onClick={() => navigateTo('sizing')}
                   className="inline-flex items-center justify-center gap-2.5 bg-zinc-950 text-white hover:bg-zinc-900 border border-zinc-700 hover:border-zinc-500 transition-colors px-6 py-4 text-xs font-medium tracking-[0.2em] uppercase"
                 >
-                  <span>Custom Apparel</span>
+                  <Ruler className="w-4 h-4" />
+                  <span>Sizing Matrix</span>
                 </button>
               </div>
 
@@ -215,36 +216,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           ))}
         </div>
       </section>
-
-      {/* 4. Custom Apparel Invitation Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative p-8 sm:p-14 bg-zinc-950 border border-zinc-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="flex items-center gap-2 text-xs font-technical tracking-[0.25em] uppercase text-zinc-400">
-              <Sparkles className="w-3.5 h-3.5 text-zinc-300" />
-              <span>1-of-1 Service</span>
-            </div>
-            <h3 className="font-editorial text-3xl sm:text-5xl text-white font-normal text-balance">
-              Create Your Custom Apparel
-            </h3>
-          </div>
-          <div className="lg:col-span-4 flex flex-col gap-3 justify-center">
-            <button
-              onClick={() => navigateTo('atelier')}
-              className="w-full py-4 px-6 bg-white text-black font-semibold uppercase tracking-[0.2em] text-xs hover:bg-zinc-200 transition-colors text-center"
-            >
-              Open Apparel Configurator
-            </button>
-            <button
-              onClick={() => navigateTo('sizing')}
-              className="w-full py-3 px-6 border border-zinc-800 text-zinc-400 uppercase tracking-widest text-xs hover:border-zinc-600 hover:text-white transition-colors text-center"
-            >
-              View Sizing Matrix (S to XL)
-            </button>
-          </div>
-        </div>
-      </section>
-
 
     </div>
   );

@@ -1,37 +1,26 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Check,
-  LogOut,
-  Package,
-  Sparkles,
-  Trash2,
-  User as UserIcon,
-} from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Check, LogOut, Package, User as UserIcon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import {
-  deleteDraftCommission,
-  listUserCommissions,
-} from '../services/customApparelService';
-import { listUserOrders } from '../services/orderService';
-import type { CustomCommissionRecord, OrderRecord } from '../types/brand';
+import { listUserOrders, verifyStripeSession } from '../services/orderService';
+import type { OrderRecord } from '../types/brand';
 
 export const AccountPage: React.FC = () => {
   const { user, profile, signOut, updateProfile } = useAuth();
-  const { showToast, addCustomToCart } = useCart();
+  const { showToast, clearCart } = useCart();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  const [commissions, setCommissions] = useState<CustomCommissionRecord[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [paymentBanner, setPaymentBanner] = useState<string | null>(null);
 
   useEffect(() => {
     setFullName(profile?.full_name || '');
@@ -41,17 +30,55 @@ export const AccountPage: React.FC = () => {
 
   useEffect(() => {
     if (!user) return;
+    let active = true;
     setLoadingData(true);
-    Promise.all([listUserCommissions(user.id), listUserOrders(user.id)])
-      .then(([commData, orderData]) => {
-        setCommissions(commData);
-        setOrders(orderData);
-      })
-      .catch((err) => {
-        setErrorMsg(err instanceof Error ? err.message : 'Unable to load account records.');
-      })
-      .finally(() => setLoadingData(false));
-  }, [user]);
+
+    const paymentParam = searchParams.get('payment');
+    const providerParam = searchParams.get('provider');
+    const sessionIdParam = searchParams.get('session_id');
+    const orderParam = searchParams.get('order');
+
+    const run = async () => {
+      try {
+        if (paymentParam === 'success' && providerParam === 'stripe' && sessionIdParam) {
+          const verified = await verifyStripeSession(sessionIdParam);
+          if (!active) return;
+          if (verified.paid) {
+            clearCart();
+            setPaymentBanner(
+              `Stripe payment confirmed for order ${verified.order.order_number}.`
+            );
+          } else {
+            setPaymentBanner(
+              `Stripe checkout returned for order ${orderParam || verified.order.order_number}. Status: ${verified.order.payment_status || 'pending'}.`
+            );
+          }
+          const nextParams = new URLSearchParams(searchParams);
+          nextParams.delete('payment');
+          nextParams.delete('provider');
+          nextParams.delete('session_id');
+          nextParams.delete('order');
+          setSearchParams(nextParams, { replace: true });
+        }
+
+        const orderData = await listUserOrders(user.id);
+        if (active) {
+          setOrders(orderData);
+        }
+      } catch (err) {
+        if (active) {
+          setErrorMsg(err instanceof Error ? err.message : 'Unable to load account records.');
+        }
+      } finally {
+        if (active) setLoadingData(false);
+      }
+    };
+
+    void run();
+    return () => {
+      active = false;
+    };
+  }, [user, searchParams, setSearchParams, clearCart]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,40 +97,24 @@ export const AccountPage: React.FC = () => {
     }
   };
 
-  const handleDeleteCommission = async (id: string) => {
-    if (!user) return;
-    try {
-      await deleteDraftCommission(id);
-      setCommissions((prev) => prev.filter((c) => c.id !== id));
-      showToast('Draft commission deleted.');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to delete draft.');
-    }
-  };
-
-  const handleAddSavedCommissionToBag = (c: CustomCommissionRecord) => {
-    addCustomToCart({
-      commissionId: c.id,
-      garmentType: c.garment_type,
-      garmentColor: c.garment_color,
-      placement: c.placement,
-      customArtworkName: c.custom_artwork_name,
-      artworkStoragePath: c.artwork_storage_path || undefined,
-      artworkPublicUrl: c.artwork_public_url || undefined,
-      inkFinish: c.ink_finish,
-      customDedicationText: c.custom_dedication_text,
-      atelierNotes: c.atelier_notes,
-      size: c.size,
-      gender: c.gender,
-      quantity: c.quantity,
-      unitPrice: Number(c.unit_price),
-    });
-  };
-
   const handleSignOut = async () => {
     await signOut();
     showToast('Signed out of Free Rose.');
     navigate('/');
+  };
+
+  const getPaymentBadgeStyle = (status?: string) => {
+    switch (status) {
+      case 'paid':
+        return 'border-emerald-500/50 bg-emerald-950/30 text-emerald-300';
+      case 'failed':
+      case 'expired':
+        return 'border-red-500/50 bg-red-950/30 text-red-300';
+      case 'pending':
+        return 'border-amber-500/50 bg-amber-950/30 text-amber-300';
+      default:
+        return 'border-zinc-700 text-zinc-400';
+    }
   };
 
   return (
@@ -136,9 +147,16 @@ export const AccountPage: React.FC = () => {
         </h1>
       </div>
 
+      {paymentBanner && (
+        <div className="p-4 border border-emerald-500/40 bg-emerald-950/25 text-emerald-200 text-xs font-technical flex items-center gap-2.5">
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{paymentBanner}</span>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="p-4 border border-amber-500/40 bg-amber-950/20 text-amber-200 text-xs font-technical">
-          {errorMsg} — Make sure you have run the SQL schema in <code>supabase/migrations/001_initial_schema.sql</code>.
+          {errorMsg} — Make sure you have run the SQL migrations in <code>supabase/migrations/</code>.
         </div>
       )}
 
@@ -147,7 +165,9 @@ export const AccountPage: React.FC = () => {
         <div className="lg:col-span-4 bg-zinc-950 border border-zinc-800 p-6 space-y-6">
           <div className="flex items-center gap-2.5 border-b border-zinc-900 pb-4">
             <UserIcon className="w-4 h-4 text-zinc-300" />
-            <h2 className="font-editorial text-xl text-white font-normal">Shipping &amp; Identity</h2>
+            <h2 className="font-editorial text-xl text-white font-normal">
+              Shipping &amp; Identity
+            </h2>
           </div>
 
           <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -177,7 +197,7 @@ export const AccountPage: React.FC = () => {
 
             <div className="space-y-1">
               <label className="block font-technical text-[11px] uppercase tracking-wider text-zinc-400">
-                Courier Phone
+                Courier &amp; M-Pesa Phone
               </label>
               <input
                 type="tel"
@@ -212,114 +232,8 @@ export const AccountPage: React.FC = () => {
           </form>
         </div>
 
-        {/* Orders & Saved Custom Commissions */}
-        <div className="lg:col-span-8 space-y-10">
-          {/* Saved Custom Commissions */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-900 pb-3">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-zinc-300" />
-                <h2 className="font-editorial text-2xl text-white font-normal">
-                  Saved Custom Apparel Commissions
-                </h2>
-              </div>
-              <Link
-                to="/custom-apparel"
-                className="text-xs font-technical uppercase tracking-widest text-zinc-300 hover:text-white underline underline-offset-4 flex items-center gap-1"
-              >
-                <span>Open Studio</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {loadingData ? (
-              <p className="text-xs font-technical text-zinc-500">Loading your custom studio archive...</p>
-            ) : commissions.length === 0 ? (
-              <div className="p-8 border border-dashed border-zinc-800 text-center space-y-3">
-                <p className="text-xs font-technical text-zinc-400">
-                  No custom commissions saved yet.
-                </p>
-                <Link
-                  to="/custom-apparel"
-                  className="inline-block px-5 py-2.5 bg-white text-black text-xs font-technical uppercase tracking-widest"
-                >
-                  Design Custom Apparel
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {commissions.map((comm) => (
-                  <div
-                    key={comm.id}
-                    className="p-4 bg-zinc-950 border border-zinc-800 space-y-3 flex flex-col justify-between"
-                  >
-                    <div className="flex gap-3">
-                      {comm.artwork_public_url ? (
-                        <img
-                          src={comm.artwork_public_url}
-                          alt={comm.custom_artwork_name || 'Custom artwork'}
-                          className="w-16 h-16 object-contain bg-black border border-zinc-800 shrink-0"
-                        />
-                      ) : (
-                        <div className="w-16 h-16 bg-black border border-zinc-800 flex items-center justify-center text-[10px] font-technical text-zinc-500 shrink-0">
-                          TEXT
-                        </div>
-                      )}
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-technical uppercase tracking-widest px-2 py-0.5 border border-zinc-700 text-zinc-300">
-                            {comm.status.replace('_', ' ')}
-                          </span>
-                          <span className="font-technical text-xs text-white">
-                            ${Number(comm.total_price)}
-                          </span>
-                        </div>
-                        <h3 className="font-editorial text-base text-white truncate">
-                          {comm.garment_type}
-                        </h3>
-                        <p className="text-[11px] font-technical text-zinc-400 truncate">
-                          {comm.garment_color} · {comm.size} · {comm.ink_finish}
-                        </p>
-                        {comm.custom_dedication_text && (
-                          <p className="text-[11px] font-editorial italic text-zinc-300 truncate">
-                            "{comm.custom_dedication_text}"
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-900">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/custom-apparel?commission=${comm.id}`}
-                          className="px-3 py-1.5 border border-zinc-700 hover:border-white text-[10px] font-technical uppercase tracking-wider text-zinc-200"
-                        >
-                          Load in Studio
-                        </Link>
-                        <button
-                          onClick={() => handleAddSavedCommissionToBag(comm)}
-                          className="px-3 py-1.5 bg-white text-black hover:bg-zinc-200 text-[10px] font-technical uppercase tracking-wider font-semibold"
-                        >
-                          Add to Bag
-                        </button>
-                      </div>
-                      {(comm.status === 'draft' || comm.status === 'in_bag') && (
-                        <button
-                          onClick={() => handleDeleteCommission(comm.id)}
-                          className="p-1.5 text-zinc-500 hover:text-red-400 transition-colors"
-                          title="Delete draft"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Order History */}
+        {/* Order History */}
+        <div className="lg:col-span-8 space-y-6">
           <section className="space-y-4">
             <div className="flex items-center gap-2 border-b border-zinc-900 pb-3">
               <Package className="w-4 h-4 text-zinc-300" />
@@ -345,20 +259,42 @@ export const AccountPage: React.FC = () => {
                 {orders.map((order) => (
                   <div key={order.id} className="p-5 bg-zinc-950 border border-zinc-800 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-900 pb-3">
-                      <div>
+                      <div className="space-y-1">
                         <span className="font-technical text-xs text-white font-bold block">
                           {order.order_number}
                         </span>
-                        <span className="font-technical text-[11px] text-zinc-500">
+                        <span className="font-technical text-[11px] text-zinc-500 block">
                           {new Date(order.created_at).toLocaleDateString()} · {order.shipping_address}
                         </span>
+                        {order.payment_reference && (
+                          <span className="font-technical text-[10px] text-zinc-500 block">
+                            Ref: {order.payment_reference}
+                          </span>
+                        )}
                       </div>
-                      <div className="text-right">
-                        <span className="text-[10px] font-technical uppercase tracking-widest px-2.5 py-1 border border-zinc-700 text-zinc-200 inline-block">
-                          {order.status.replace(/_/g, ' ')}
-                        </span>
-                        <span className="block font-technical text-sm text-white mt-1">
+                      <div className="text-right space-y-1">
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-technical uppercase tracking-widest px-2.5 py-1 border border-zinc-700 text-zinc-200 inline-block">
+                            {order.status.replace(/_/g, ' ')}
+                          </span>
+                          {order.payment_status && (
+                            <span
+                              className={`text-[10px] font-technical uppercase tracking-widest px-2.5 py-1 border inline-block ${getPaymentBadgeStyle(order.payment_status)}`}
+                            >
+                              {order.payment_provider
+                                ? `${order.payment_provider === 'daraja' ? 'M-Pesa' : 'Stripe'} · `
+                                : ''}
+                              {order.payment_status}
+                            </span>
+                          )}
+                        </div>
+                        <span className="block font-technical text-sm text-white">
                           ${Number(order.total_amount)}
+                          {order.payment_currency === 'KES' && order.payment_amount && (
+                            <span className="text-[11px] text-zinc-400 ml-1.5">
+                              (KSh {Number(order.payment_amount).toLocaleString()})
+                            </span>
+                          )}
                         </span>
                       </div>
                     </div>
@@ -372,11 +308,6 @@ export const AccountPage: React.FC = () => {
                           >
                             <span>
                               {item.quantity}× {item.product_name} ({item.size}, {item.gender})
-                              {item.is_custom && (
-                                <span className="ml-2 text-[10px] px-1.5 py-0.5 bg-zinc-900 border border-zinc-700 text-zinc-300 uppercase">
-                                  Custom
-                                </span>
-                              )}
                             </span>
                             <span className="tabular-nums">
                               ${Number(item.unit_price) * item.quantity}

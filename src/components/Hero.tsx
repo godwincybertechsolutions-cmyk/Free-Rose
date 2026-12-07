@@ -4,13 +4,11 @@ import { ArrowRight } from 'lucide-react';
 
 interface HeroProps {
   onExploreCollections: () => void;
-  onOpenAtelier: () => void;
   onOpenStory: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   onExploreCollections,
-  onOpenAtelier,
   onOpenStory,
 }) => {
   return (
@@ -39,15 +37,8 @@ export const Hero: React.FC<HeroProps> = ({
                 onClick={onExploreCollections}
                 className="inline-flex items-center justify-center gap-3 bg-white text-black hover:bg-zinc-200 transition-colors px-6 py-4 text-xs font-semibold tracking-[0.2em] uppercase focus:outline-none focus:ring-1 focus:ring-white"
               >
-                <span>View The 6 Collections</span>
+                <span>View Collections</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                onClick={onOpenAtelier}
-                className="inline-flex items-center justify-center gap-2.5 bg-zinc-950 text-white hover:bg-zinc-900 border border-zinc-700 hover:border-zinc-500 transition-colors px-6 py-4 text-xs font-medium tracking-[0.2em] uppercase"
-              >
-                <span>Custom Apparel</span>
               </button>
             </div>
 

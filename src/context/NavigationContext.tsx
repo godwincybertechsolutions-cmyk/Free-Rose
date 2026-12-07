@@ -6,7 +6,6 @@ export type PageRoute =
   | 'home'
   | 'collections'
   | 'collection-detail'
-  | 'atelier'
   | 'sizing'
   | 'auth'
   | 'account';
@@ -22,7 +21,6 @@ const NavigationContext = createContext<NavigationContextType | undefined>(undef
 const ROUTE_PATHS: Record<Exclude<PageRoute, 'collection-detail'>, string> = {
   home: '/',
   collections: '/collections',
-  atelier: '/custom-apparel',
   sizing: '/sizing',
   auth: '/auth',
   account: '/account',
@@ -48,9 +46,6 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     if (path === '/collections') return { currentPage: 'collections' as PageRoute, selectedCollectionId: null };
-    if (path === '/custom-apparel' || path === '/atelier') {
-      return { currentPage: 'atelier' as PageRoute, selectedCollectionId: null };
-    }
     if (path === '/sizing') return { currentPage: 'sizing' as PageRoute, selectedCollectionId: null };
     if (path === '/auth' || path === '/login' || path === '/signup') {
       return { currentPage: 'auth' as PageRoute, selectedCollectionId: null };

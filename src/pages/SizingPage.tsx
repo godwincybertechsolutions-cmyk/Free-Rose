@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigation } from '../context/NavigationContext';
 import { SIZING_GUIDE_DATA } from '../data/products';
-import { Ruler, Sparkles, Check, ArrowRight } from 'lucide-react';
+import { Ruler } from 'lucide-react';
 
 export const SizingPage: React.FC = () => {
   const { navigateTo } = useNavigation();
@@ -158,17 +158,17 @@ export const SizingPage: React.FC = () => {
 
       </div>
 
-      {/* Sizing Support & Custom Tailoring */}
+      {/* Sizing Support */}
       <div className="p-8 bg-zinc-950 border border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
-          <span className="font-editorial text-2xl text-white block">Need Custom Tailoring Advice?</span>
-          <span className="text-xs text-zinc-400 font-light">Our Nairobi apparel team can accommodate custom proportion requests for one-of-a-kind pieces.</span>
+          <span className="font-editorial text-2xl text-white block">Need Tailoring Advice?</span>
+          <span className="text-xs text-zinc-400 font-light">Explore our curated collections engineered across Ladies, Men, and Unisex proportions.</span>
         </div>
         <button
-          onClick={() => navigateTo('atelier')}
+          onClick={() => navigateTo('collections')}
           className="px-6 py-3.5 bg-white text-black font-semibold uppercase tracking-[0.2em] text-xs hover:bg-zinc-200 transition-colors whitespace-nowrap"
         >
-          Commission Custom Fit
+          Explore Collections
         </button>
       </div>
 

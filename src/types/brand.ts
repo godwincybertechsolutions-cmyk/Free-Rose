@@ -159,6 +159,16 @@ export interface OrderItemRecord {
   custom_details: CustomScreenPrintConfig | null;
 }
 
+export type PaymentProvider = 'stripe' | 'daraja';
+
+export type PaymentStatus =
+  | 'unpaid'
+  | 'pending'
+  | 'paid'
+  | 'failed'
+  | 'expired'
+  | 'refunded';
+
 export interface OrderRecord {
   id: string;
   order_number: string;
@@ -172,6 +182,12 @@ export interface OrderRecord {
   shipping_fee: number;
   total_amount: number;
   status: string;
+  payment_provider?: PaymentProvider | null;
+  payment_status?: PaymentStatus;
+  payment_reference?: string | null;
+  payment_currency?: string;
+  payment_amount?: number | null;
+  paid_at?: string | null;
   created_at: string;
   order_items?: OrderItemRecord[];
 }
